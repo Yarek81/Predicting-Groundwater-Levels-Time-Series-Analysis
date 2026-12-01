@@ -18,6 +18,7 @@
 
 Both datasets span January 1, 2006 to December 31, 2025 (7,305 expected daily records) with zero duplicate timestamps. While the raw files contain no explicit NaN values, aligning the series against a complete calendar grid reveals 28 missing dates (0.38%) in the groundwater record.
 
+*Table 1. Missing values*
 | Dataset | Expected Days | Observed Rows | Missing Dates | Raw `NaN`s | Post-Merge `NaN`s |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Groundwater** (`water_level`) | 7,305 | 7,277 | 28 | 0 | 28 |
@@ -27,6 +28,7 @@ Both datasets span January 1, 2006 to December 31, 2025 (7,305 expected daily re
 
 The merged DataFrame (df) contains 7,305 rows and 4 columns indexed by a monotonic daily DatetimeIndex (freq='D').
 
+*Table 2. Data Types and NaNs*
 | Column | Data Type | Description | Missing Values |
 | :--- | :--- | :--- | :---: |
 | `date` *(index)* | `datetime64[ns]` | Daily observation timestamp (`2006-01-01` to `2025-12-31`) | 0 |
@@ -39,6 +41,7 @@ The merged DataFrame (df) contains 7,305 rows and 4 columns indexed by a monoton
 
 Instead of immediately imputing the 28 missing groundwater observations, gaps were isolated into consecutive intervals to guide downstream modeling decisions. Four gaps are brief ($\le 5$ days), while a single 17-day gap in Spring 2018 requires dedicated handling during imputation or sequence modeling.
 
+*Table 3. Time Gaps*
 | Gap ID | Start Date | End Date | Missing Days | Modeling Consideration |
 | :---: | :---: | :---: | :---: | :--- |
 | 1 | `2011-04-25` | `2011-04-29` | 5 | Short gap; suitable for linear/spline interpolation |
@@ -126,3 +129,137 @@ This does not mean groundwater lacks annual seasonality. Its persistence, hydrol
 We need to investigate that rather than assume it.
 
 Let's also plot maximum and minimum temperatures together in a single panel. This will make their seasonal relationship and temperature range easier to examine.
+
+![min and max temp comparison](images/min_and_max_temp_comparison.jpg)
+
+The plot reveals a strong and consistent annual seasonal cycle in both maximum and minimum temperatures throughout the 20-year observation period.
+
+- Pronounced annual seasonality: Both temperature series exhibit recurring yearly peaks and troughs, corresponding to warmer and colder seasons. This pattern is consistent across the entire observation period.
+
+- Similar seasonal behavior: Maximum and minimum temperatures follow broadly synchronized patterns, with maximum temperatures consistently higher than minimum temperatures.
+
+- Temperature variability: Both variables exhibit substantial day-to-day fluctuations, particularly during seasonal transitions.
+
+- Maximum temperatures: Daily maximum temperatures generally reach approximately 80–100 units during warmer periods and decline substantially during colder periods.
+
+- Minimum temperatures: Daily minimum temperatures generally reach approximately 60–75 units during warmer periods, with considerably lower values during colder periods. Several observations fall below zero.
+
+- Temperature range: The difference between maximum and minimum temperatures varies over time, suggesting that daily temperature range is not constant.
+
+- Long-term trend: No obvious sustained upward or downward trend is visually apparent in either series. However, a formal trend analysis is necessary to establish whether long-term changes exist.
+
+- The annual temperature cycles provide strong justification for investigating Fourier terms to represent annual seasonality in forecasting models. We should also calculate mean temperature and temperature range as potential explanatory variables.
+
+Let's invastigate the distribution of each variable before moving on.
+
+*Table 4. Distribution Metrics*
+| Variable | count | mean | median | std | variance | min | max | skewness | kurtosis |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `water_level` | 7277.0 | 20.920 | 20.88 | 0.889 | 0.790 | 18.03 | 23.18 | 0.086 | -0.486 |
+| `prcp` | 7305.0 | 0.117 | 0.00 | 0.287 | 0.082 | 0.00 | 3.70 | 4.084 | 22.618 |
+| `tmax` | 7305.0 | 63.858 | 66.00 | 19.849 | 393.976 | 4.00 | 101.00 | -0.402 | -0.898 |
+| `tmin` | 7305.0 | 45.213 | 46.00 | 17.693 | 313.046 | -11.00 | 78.00 | -0.289 | -0.791 |
+
+![histograms](images/distribution_histograms.jpg)
+
+![boxplots](images/distribution_boxplots.jpg)
+
+*Table 5. Outlier %*
+| Variable | Q1 | Q3 | IQR | Lower Bound | Upper Bound | Potential Outliers | Outlier Percentage (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `water_level` | 20.27 | 21.52 | 1.25 | 18.395 | 23.395 | 7 | 0.096 |
+| `prcp` | 0.00 | 0.07 | 0.07 | -0.105 | 0.175 | 1308 | 17.906 |
+| `tmax` | 48.00 | 81.00 | 33.00 | -1.500 | 130.500 | 0 | 0.000 |
+| `tmin` | 31.00 | 61.00 | 30.00 | -14.000 | 106.000 | 0 | 0.000 |
+
+*Table 6. Precipitation Metrics*
+| Metric | Value | Percentage |
+| :--- | :---: | :---: |
+| **Total Observations** | 7,305 | 100.00% |
+| **Zero Precipitation Days** | 4,547 | 62.25% |
+| **Positive Precipitation Days** | 2,758 | 37.75% |
+| **Maximum Daily Precipitation** | 3.70 in | — |
+
+**Distribution Analysis Summary**
+
+The distributional characteristics of groundwater and climate variables were examined using descriptive statistics, histograms, and boxplots over the 2006–2025 observation period.
+
+Groundwater levels exhibited an approximately symmetric, unimodal distribution, with a mean of 20.920 and a median of 20.88. The skewness coefficient of 0.086 indicated minimal asymmetry, while the excess kurtosis of -0.486 suggested relatively lighter tails than a normal distribution.
+
+Precipitation exhibited a strongly positively skewed distribution, with a skewness coefficient of 4.084 and excess kurtosis of 22.618. Approximately 62.25% of daily observations recorded zero precipitation, demonstrating a substantial concentration of dry days. This distribution was characterized by numerous zero and relatively small precipitation values, alongside a limited number of larger rainfall events.
+
+Maximum and minimum temperatures exhibited moderately negatively skewed distributions, with skewness coefficients of -0.402 and -0.289, respectively. Their histograms displayed multiple concentrations, reflecting the influence of seasonal temperature variability across the observation period.
+
+The interquartile range (IQR) method identified seven potential groundwater outliers and 1,308 potential precipitation outliers. No observations were classified as potential outliers for maximum or minimum temperature using the same criterion. These observations were retained because statistical outliers do not necessarily represent measurement errors or physically implausible events.
+
+Overall, the distribution analysis demonstrated substantial differences among the variables, particularly the zero-inflated and positively skewed precipitation distribution and the seasonally influenced temperature distributions. These characteristics were considered in the subsequent time-series analysis and forecasting methodology.
+
+Now we'll investigate how the average level and variability of groundwater and climate variables change over time.
+
+Rolling statistics are particularly useful because the descriptive statistics summarize the entire 2006–2025 period. They do not show whether the mean or variability changed between individual years or shorter periods.
+
+We'll calculate two statistics:
+- Rolling mean: measures the local average over a specified time window.
+- Rolling standard deviation: measures local variability over that window.
+
+We'll use four window lengths:
+- 7 days Short-term fluctuations
+- 30 days Approximately monthly behavior
+- 90 days Medium-term variability
+- 365 days Annual-scale behavior
+
+Important methodological decision: I'll use trailing (not centered) windows, so each rolling statistic uses only the current and preceding observations. I'll also preserve the 28 missing groundwater values rather than interpolating them. A window will be calculated only if at least 90% of its expected observations are available.
+
+![rolling means](images/rolling_means.jpg)
+
+![rolling st dev ](images/rolling_standard_deviations.jpg)
+
+**Rolling Statistics Analysis**
+
+Rolling means and rolling standard deviations were calculated using trailing windows of 7, 30, 90, and 365 days to investigate temporal changes in the central tendency and variability of groundwater and climate variables over the 2006–2025 study period. A minimum of 90% valid observations was required for each rolling window.
+
+The groundwater rolling mean exhibited noticeable temporal variations. Relatively elevated levels were observed during parts of 2006–2011, followed by a general decline during approximately 2012–2019. An increase in the annual rolling mean was subsequently observed toward the end of the study period. These patterns indicate changes in the local average groundwater level over time.
+
+The groundwater rolling standard deviation also varied considerably. Several periods of elevated variability were observed, particularly around 2011–2012 and 2020–2021. These fluctuations suggest that groundwater variability was not uniform throughout the observation period.
+
+Precipitation exhibited substantial short-term fluctuations in both its rolling mean and rolling standard deviation. However, its 365-day rolling mean and standard deviation were comparatively stable, indicating less pronounced changes in annual-scale precipitation characteristics.
+
+Maximum and minimum temperatures displayed pronounced recurring annual cycles in their rolling means. Their 365-day rolling means were considerably smoother, reflecting the relatively consistent seasonal temperature pattern across the study period. The corresponding annual rolling standard deviations were influenced by the full seasonal temperature range contained within each 365-day window.
+
+Overall, the rolling-statistics analysis revealed temporal changes in groundwater behavior and strong annual seasonality in temperature. These findings provide motivation for further investigation using autocorrelation analysis, seasonal decomposition, and formal stationarity tests.
+
+In this section, we'll investigate the temporal dependence structure of groundwater and climate variables.
+
+This is a particularly important because groundwater levels are highly persistent. ACF and PACF analysis will help understand how strongly current observations depend on previous observations and identify potential autoregressive and moving-average structures for ARIMA-family models.
+
+I'll examine:
+- Groundwater ACF and PACF in its original form.
+- Groundwater ACF and PACF after first differencing.
+- ACF and PACF of precipitation and temperature.
+- Long-lag autocorrelation, especially around the annual lag of 365 days.
+
+*Important reminder:* the groundwater series contains 28 missing calendar dates. We should not simply use .dropna() on the entire series before calculating autocorrelation, doing so would compress the time axis and make observations separated by missing days appear adjacent.
+
+I'll therefore use two approaches:
+- For ACF, use the original daily index and Statsmodels' missing="conservative" option.
+- For PACF, use the longest uninterrupted segment of daily groundwater observations. PACF does not provide the same missing-data handling option. For first differences, we'll preserve the daily index and identify uninterrupted segments again. This avoids treating observations across a missing interval as consecutive days.
+
+![original acf and pacf](images/groundwater_acf_pacf_original.jpg)
+
+![first diff acf and pacf](images/groundwater_acf_pacf_first_difference.jpg)
+
+![climate acf and pacf](images/climate_acf_pacf.jpg)
+
+![long lag acf](images/long_lag_acf.jpg)
+
+**Key findings**
+
+- Groundwater has strong temporal persistence. Its original ACF declines very slowly, indicating that past groundwater observations contain substantial information about future levels.
+
+- First differencing reduces groundwater persistence. The differenced ACF becomes much smaller after the first few lags, suggesting that differencing may help achieve stationarity.
+
+- Temperature has strong annual seasonality. Both maximum and minimum temperatures exhibit pronounced annual patterns, with high autocorrelation around 365-day and 730-day lags.
+
+- Precipitation has weak daily autocorrelation. Its ACF and PACF values are generally small, suggesting that daily precipitation is less predictable from its own recent history through a simple linear relationship.
+
+- Groundwater also exhibits annual periodicity. Its long-lag ACF shows repeating peaks and troughs, suggesting that seasonal processes may influence groundwater dynamics.
