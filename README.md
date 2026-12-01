@@ -263,3 +263,21 @@ I'll therefore use two approaches:
 - Precipitation has weak daily autocorrelation. Its ACF and PACF values are generally small, suggesting that daily precipitation is less predictable from its own recent history through a simple linear relationship.
 
 - Groundwater also exhibits annual periodicity. Its long-lag ACF shows repeating peaks and troughs, suggesting that seasonal processes may influence groundwater dynamics.
+
+![groundwater stl](images/groundwater_level_stl_decomposition.jpg)
+![max temp stl](images/maximum_temperature_stl_decomposition.jpg)
+![min temp stl](images/minimum_temperature_stl_decomposition.jpg)
+![precip monthly seasonality](images/precipitation_monthly_seasonality.jpg)
+
+**STL Decomposition Summary**
+
+STL decomposition was applied to the groundwater-level, maximum-temperature, and minimum-temperature time series using an annual seasonal period of 365 days and a robust fitting procedure. Precipitation was examined separately using its mean monthly climatological totals because its intermittent and zero-inflated daily distribution makes a monthly seasonal profile more informative for this stage of the analysis.
+
+The groundwater decomposition identified substantial multi-year variation in the underlying trend. Groundwater levels generally declined during the earlier part of the record, reached a relatively low and stable period around 2014–2018, and subsequently experienced periods of recovery and decline. A pronounced increase occurred during 2023–2024, followed by a reduction toward the end of 2025. In addition to this long-term variation, the seasonal component exhibited a recurring annual pattern. The residual component contained several pronounced deviations, indicating that short-term groundwater fluctuations were not fully explained by the estimated trend and seasonal components.
+
+The maximum- and minimum-temperature decompositions both revealed strong and regular annual seasonal cycles. Their trend components displayed broadly similar multi-year fluctuations, including declines around 2009 and 2014 and increases during parts of the later record. Their residual components retained substantial short-term variability, reflecting daily temperature fluctuations not captured by the smooth trend and recurring annual cycle.
+
+The precipitation climatology showed a non-uniform distribution of monthly precipitation totals. June and July had the highest mean monthly totals, while November had the lowest. March and May also exhibited relatively high mean precipitation. This seasonal distribution suggests that precipitation availability varies considerably throughout the year and may influence groundwater dynamics through seasonal and delayed recharge processes.
+
+Overall, the decomposition demonstrates that the dataset contains multiple temporal components: long-term variation, recurring annual seasonality, and irregular short-term fluctuations. Annual seasonal terms should therefore be considered in the forecasting models, while the possible delayed influence of precipitation and temperature should be investigated separately. The groundwater interpolation performed for STL was restricted to the decomposition procedure and did not modify the original dataset.
+
