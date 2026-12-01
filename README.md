@@ -57,7 +57,7 @@ Instead of immediately imputing the 28 missing groundwater observations, gaps we
 
 ## Exploratory Time-Series Analysis
 
-![Vizualising groundwater, precipitation and temperature](exploratory_time_series.jpg)
+![Vizualising groundwater, precipitation and temperature](images/exploratory_time_series.jpg)
 
 **The groundwater series has several interesting characteristics:**
 
